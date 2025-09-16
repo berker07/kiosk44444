@@ -20,6 +20,7 @@ import {
   CommandList,
 } from "@/components/ui/command";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Card, CardContent } from "@/components/ui/card";
 import { MapPin, Search, Users } from "lucide-react";
 import { toast } from "@/components/ui/use-toast";
 import { cn } from "@/lib/utils";
@@ -182,6 +183,80 @@ function PassengerSelector({
   );
 }
 
+function buildOsmEmbedUrl() {
+  const bbox = [30.60, 36.80, 30.84, 36.98]; // Antalya çevresi
+  const [left, bottom, right, top] = bbox;
+  return `https://www.openstreetmap.org/export/embed.html?bbox=${left}%2C${bottom}%2C${right}%2C${top}&layer=mapnik`;
+}
+
+type ResultsViewProps = {
+  from: string;
+  to: string;
+  roundTrip: boolean;
+  passengers: { adults: number; children: number; babies: number };
+  onBack: () => void;
+};
+
+function ResultsView({ from, to, roundTrip, passengers, onBack }: ResultsViewProps) {
+  const vehicles = [
+    { id: "vito", name: "Mercedes Standard Vito", pax: 6, luggage: 5, basePrice: 74, img: "/placeholder.svg" },
+    { id: "vipvito", name: "Mercedes Vito VIP", pax: 6, luggage: 5, basePrice: 90, img: "/placeholder.svg" },
+    { id: "sprinter", name: "Mercedes Sprinter", pax: 12, luggage: 10, basePrice: 110, img: "/placeholder.svg" },
+  ];
+  return (
+    <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
+      <aside className="lg:col-span-4 space-y-3">
+        <Card>
+          <CardContent className="p-3">
+            <div className="h-56 w-full overflow-hidden rounded">
+              <iframe title="map" className="w-full h-full" src={buildOsmEmbedUrl()} />
+            </div>
+          </CardContent>
+        </Card>
+        <Card>
+          <CardContent className="p-4 text-sm space-y-2">
+            <div className="font-semibold">Özet</div>
+            <div>{from || "—"} → {to || "—"}</div>
+            <div>{roundTrip ? "Gidiş + Dönüş" : "Tek Yön"}</div>
+            <div>Yolcu: Toplam {passengers.adults + passengers.children + passengers.babies} (Yetişkin {passengers.adults}, Çocuk {passengers.children}, Bebek {passengers.babies})</div>
+          </CardContent>
+        </Card>
+      </aside>
+      <section className="lg:col-span-8 space-y-4">
+        {vehicles.map((v) => {
+          const price = roundTrip ? v.basePrice * 2 : v.basePrice;
+          return (
+            <Card key={v.id} className="overflow-hidden">
+              <CardContent className="p-0">
+                <div className="grid grid-cols-1 md:grid-cols-12 gap-4 p-4 items-center">
+                  <div className="md:col-span-3">
+                    <img alt={v.name} src={v.img} className="w-full h-28 object-contain bg-slate-50 rounded" />
+                  </div>
+                  <div className="md:col-span-6 space-y-1">
+                    <div className="font-semibold">{v.name}</div>
+                    <div className="text-sm text-slate-600">Max {v.pax} kişi · {v.luggage} bagaj</div>
+                    <div className="text-xs text-slate-500">Klima · Ücretsiz Wi‑Fi · İkram</div>
+                  </div>
+                  <div className="md:col-span-3 flex md:flex-col justify-between items-end gap-2">
+                    <div className="text-right">
+                      <div className="text-xs text-slate-500">{roundTrip ? "Gidiş + Dönüş" : "Tek Yön"}</div>
+                      <div className="text-lg font-bold">{price} TL</div>
+                    </div>
+                    <Button className="md:w-full">Bu Aracı Seç</Button>
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+          );
+        })}
+        <div className="flex justify-between">
+          <Button variant="outline" onClick={onBack}>Yeni Arama</Button>
+        </div>
+      </section>
+    </div>
+  );
+}
+
 export default function TransferModal({ open, onOpenChange }: TransferModalProps) {
   const [from, setFrom] = useState("");
   const [to, setTo] = useState("");
@@ -190,6 +265,9 @@ export default function TransferModal({ open, onOpenChange }: TransferModalProps
   const [babies, setBabies] = useState(0);
   const passengers = adults + children + babies;
   const [roundTrip, setRoundTrip] = useState(false);
+  const [stdDateTime, setStdDateTime] = useState("");
+  const [showResults, setShowResults] = useState(false);
+  const [passengerOpen, setPassengerOpen] = useState(false);
 
   // Tahsis tab fields
   const [pickup, setPickup] = useState("");
@@ -201,11 +279,7 @@ export default function TransferModal({ open, onOpenChange }: TransferModalProps
       toast({ title: "Lütfen konum seçin", description: "Nereden ve Nereye alanları zorunludur." });
       return;
     }
-    toast({
-      title: "Arama başlatıldı",
-      description: `${from} → ${to} | Yolcu: ${passengers} (Yetişkin ${adults}, Çocuk ${children}, Bebek ${babies}) | ${roundTrip ? "Gidiş-Dönüş" : "Tek Yön"}`,
-    });
-    onOpenChange(false);
+    setShowResults(true);
   };
 
   return (
@@ -220,35 +294,50 @@ export default function TransferModal({ open, onOpenChange }: TransferModalProps
             <TabsTrigger value="tahsis">Tahsis</TabsTrigger>
           </TabsList>
           <TabsContent value="standart">
-            <div className="mt-4 grid grid-cols-1 md:grid-cols-12 gap-3 items-end">
-              <div className="md:col-span-5">
-                <LocationCombobox label="Nereden" value={from} onChange={setFrom} placeholder="Başlangıç noktası" />
+            {!showResults ? (
+              <div className="mt-4 space-y-4">
+                <Card>
+                  <CardContent className="p-4 grid grid-cols-1 md:grid-cols-12 gap-3 items-end">
+                    <div className="md:col-span-5">
+                      <LocationCombobox label="Nereden" value={from} onChange={setFrom} placeholder="Başlangıç noktası" />
+                    </div>
+                    <div className="md:col-span-5">
+                      <LocationCombobox label="Nereye" value={to} onChange={setTo} placeholder="Varış noktası" />
+                    </div>
+                    <div className="md:col-span-2">
+                      <div className="space-y-1">
+                        <Label className="text-xs text-slate-500">Yolcu</Label>
+                        <Button type="button" variant="outline" className="w-full justify-between" onClick={() => setPassengerOpen(true)}>
+                          <span className="flex items-center gap-2"><Users className="h-4 w-4" /> {passengers} Yolcu</span>
+                          <span className="text-xs text-slate-500">Yetişkin {adults}, Çocuk {children}, Bebek {babies}</span>
+                        </Button>
+                      </div>
+                    </div>
+                    <div className="md:col-span-4">
+                      <Label className="text-xs text-slate-500">Tarih ve Saat</Label>
+                      <Input type="datetime-local" value={stdDateTime} onChange={(e) => setStdDateTime(e.target.value)} />
+                    </div>
+                    <div className="md:col-span-3 flex items-center gap-3">
+                      <Switch id="roundtrip" checked={roundTrip} onCheckedChange={setRoundTrip} />
+                      <Label htmlFor="roundtrip">Gidiş-Dönüş</Label>
+                    </div>
+                    <div className="md:col-span-9 flex justify-end">
+                      <Button className="px-8" onClick={submit}>
+                        ARA
+                      </Button>
+                    </div>
+                  </CardContent>
+                </Card>
               </div>
-              <div className="md:col-span-5">
-                <LocationCombobox label="Nereye" value={to} onChange={setTo} placeholder="Varış noktası" />
-              </div>
-              <div className="md:col-span-2">
-                <PassengerSelector
-                  adults={adults}
-                  children={children}
-                  babies={babies}
-                  onChange={({ adults: a, children: c, babies: b }) => {
-                    setAdults(a);
-                    setChildren(c);
-                    setBabies(b);
-                  }}
-                />
-              </div>
-              <div className="md:col-span-3 flex items-center gap-3">
-                <Switch id="roundtrip" checked={roundTrip} onCheckedChange={setRoundTrip} />
-                <Label htmlFor="roundtrip">Gidiş-Dönüş</Label>
-              </div>
-              <div className="md:col-span-9 flex justify-end">
-                <Button className="px-8" onClick={submit}>
-                  ARA
-                </Button>
-              </div>
-            </div>
+            ) : (
+              <ResultsView
+                from={from}
+                to={to}
+                roundTrip={roundTrip}
+                passengers={{ adults, children, babies }}
+                onBack={() => setShowResults(false)}
+              />
+            )}
           </TabsContent>
           <TabsContent value="tahsis">
             <div className="mt-4 space-y-3">
@@ -311,6 +400,28 @@ export default function TransferModal({ open, onOpenChange }: TransferModalProps
           </TabsContent>
         </Tabs>
       </DialogContent>
+
+      {/* Yolcu modal */}
+      <Dialog open={passengerOpen} onOpenChange={setPassengerOpen}>
+        <DialogContent className="sm:max-w-md">
+          <DialogHeader>
+            <DialogTitle>Yolcu Seçimi</DialogTitle>
+          </DialogHeader>
+          <PassengerSelector
+            adults={adults}
+            children={children}
+            babies={babies}
+            onChange={({ adults: a, children: c, babies: b }) => {
+              setAdults(a);
+              setChildren(c);
+              setBabies(b);
+            }}
+          />
+          <div className="flex justify-end">
+            <Button onClick={() => setPassengerOpen(false)}>Tamam</Button>
+          </div>
+        </DialogContent>
+      </Dialog>
     </Dialog>
   );
 }
