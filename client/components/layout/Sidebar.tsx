@@ -27,10 +27,12 @@ export function Sidebar({
   className,
   onNavigate,
   collapsed,
+  onTransferClick,
 }: {
   className?: string;
   onNavigate?: () => void;
   collapsed?: boolean;
+  onTransferClick?: () => void;
 }) {
   const [hovered, setHovered] = useState(false);
 
