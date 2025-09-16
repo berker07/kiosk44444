@@ -33,9 +33,5 @@ export function createServer() {
   const exchange = require("./routes/rates") as typeof import("./routes/rates");
   app.get("/api/exchange", exchange.exchangeHandler);
 
-  // Transfers
-  const transfers = require("./routes/transfers") as typeof import("./routes/transfers");
-  app.post("/api/transfers/quote", transfers.quoteHandler);
-
   return app;
 }
