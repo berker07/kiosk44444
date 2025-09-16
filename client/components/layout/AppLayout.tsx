@@ -286,7 +286,7 @@ export default function AppLayout({ children }: PropsWithChildren) {
               <X className="h-5 w-5" />
             </button>
           </div>
-          <Sidebar onNavigate={() => setOpen(false)} />
+          <Sidebar onNavigate={() => setOpen(false)} onTransferClick={() => { setTransferOpen(true); setOpen(false); }} />
         </div>
       </div>
 
@@ -297,6 +297,7 @@ export default function AppLayout({ children }: PropsWithChildren) {
           onNavigate={() => {
             setOpen(false);
           }}
+          onTransferClick={() => setTransferOpen(true)}
           collapsed={collapsed}
         />
         <main className={`flex-1 min-w-0 ${collapsed ? "md:pl-6" : ""}`}>
@@ -306,6 +307,9 @@ export default function AppLayout({ children }: PropsWithChildren) {
 
       {/* Right languages rail */}
       <LanguageRail />
+
+      {/* Transfer modal */}
+      <TransferModal open={transferOpen} onOpenChange={setTransferOpen} />
     </div>
   );
 }
