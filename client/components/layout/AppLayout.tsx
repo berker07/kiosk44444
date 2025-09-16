@@ -4,10 +4,12 @@ import { LanguageRail } from "./LanguageRail";
 import { Menu, X } from "lucide-react";
 import { NavLink, useLocation } from "react-router-dom";
 import Sparkline from "@/components/ui/Sparkline";
+import TransferModal from "@/components/transfers/TransferModal";
 
 export default function AppLayout({ children }: PropsWithChildren) {
   const [open, setOpen] = useState(false);
   const { pathname } = useLocation();
+  const [transferOpen, setTransferOpen] = useState(false);
 
   // Sidebar collapsed (mini) state. Default: collapse on inner pages
   const [collapsed, setCollapsed] = useState(() => {
