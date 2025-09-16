@@ -78,24 +78,33 @@ export function Sidebar({
         </div>
       </div>
       <nav className="flex-1 overflow-y-auto p-2 space-y-1">
-        {navItems.map(({ to, label, icon: Icon }) => (
-          <NavLink
-            key={to}
-            to={to}
-            onClick={onNavigate}
-            className={({ isActive }) =>
-              cn(
-                "group flex items-center gap-3 rounded-md px-3 py-2 text-sm font-medium transition-colors",
-                isActive
-                  ? "bg-brand text-white shadow"
-                  : "text-slate-700 hover:bg-brand/10 hover:text-brand dark:text-slate-200",
-              )
-            }
-          >
-            <Icon className="h-5 w-5 opacity-90" />
-            {isExpanded && <span>{label}</span>}
-          </NavLink>
-        ))}
+        {navItems.map(({ to, label, icon: Icon }) => {
+          const isTransfer = to === "/transferler";
+          return (
+            <NavLink
+              key={to}
+              to={to}
+              onClick={(e) => {
+                if (isTransfer && onTransferClick) {
+                  e.preventDefault();
+                  onTransferClick();
+                }
+                onNavigate?.();
+              }}
+              className={({ isActive }) =>
+                cn(
+                  "group flex items-center gap-3 rounded-md px-3 py-2 text-sm font-medium transition-colors",
+                  isActive
+                    ? "bg-brand text-white shadow"
+                    : "text-slate-700 hover:bg-brand/10 hover:text-brand dark:text-slate-200",
+                )
+              }
+            >
+              <Icon className="h-5 w-5 opacity-90" />
+              {isExpanded && <span>{label}</span>}
+            </NavLink>
+          );
+        })}
       </nav>
       {!collapsed && (
         <div className="p-4 text-xs text-slate-500/80">
