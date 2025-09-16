@@ -309,51 +309,19 @@ function TransferDetailsDialog({ open, onOpenChange, data }: { open: boolean; on
 }
 
 function ResultsView({ from, to, roundTrip, passengers, onBack }: ResultsViewProps) {
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
-  const [quote, setQuote] = useState<null | {
-    distanceKm: number;
-    durationMin: number;
-    vehicles: Array<{ id: string; name: string; pax: number; luggage: number; price: number }>;
-    mapEmbed: string;
-  }>(null);
   const [detailsOpen, setDetailsOpen] = useState<null | { id: string; name: string; price: number }>(null);
-
-  useEffect(() => {
-    let mounted = true;
-    setLoading(true);
-    setError(null);
-    fetch("/api/transfers/quote", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ fromText: from, toText: to, roundTrip }),
-    })
-      .then(async (r) => (r.ok ? r.json() : Promise.reject(await r.json())))
-      .then((data) => {
-        if (!mounted) return;
-        setQuote(data);
-      })
-      .catch((e) => {
-        if (!mounted) return;
-        setError(e?.error || "Teknik bir hata oluştu");
-      })
-      .finally(() => mounted && setLoading(false));
-    return () => {
-      mounted = false;
-    };
-  }, [from, to, roundTrip]);
-
+  const vehicles = [
+    { id: "vito", name: "Mercedes Standard Vito", pax: 6, luggage: 5, basePrice: 74 },
+    { id: "vipvito", name: "Mercedes Vito VIP", pax: 6, luggage: 5, basePrice: 90 },
+    { id: "sprinter", name: "Mercedes Sprinter", pax: 12, luggage: 10, basePrice: 110 },
+  ];
   return (
     <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
       <aside className="lg:col-span-4 space-y-3">
         <Card>
           <CardContent className="p-3">
             <div className="h-56 w-full overflow-hidden rounded">
-              {quote ? (
-                <iframe title="map" className="w-full h-full" src={quote.mapEmbed} />
-              ) : (
-                <div className="w-full h-full bg-slate-100 animate-pulse" />
-              )}
+              <iframe title="map" className="w-full h-full" src={buildOsmEmbedUrl()} />
             </div>
           </CardContent>
         </Card>
@@ -362,47 +330,41 @@ function ResultsView({ from, to, roundTrip, passengers, onBack }: ResultsViewPro
             <div className="font-semibold">Özet</div>
             <div>{from || "—"} → {to || "—"}</div>
             <div>{roundTrip ? "Gidiş + Dönüş" : "Tek Yön"}</div>
-            {quote && (
-              <>
-                <div>Mesafe: {quote.distanceKm} km</div>
-                <div>Süre: ~{quote.durationMin} dk</div>
-              </>
-            )}
             <div>Yolcu: Toplam {passengers.adults + passengers.children + passengers.babies} (Yetişkin {passengers.adults}, Çocuk {passengers.children}, Bebek {passengers.babies})</div>
           </CardContent>
         </Card>
       </aside>
       <section className="lg:col-span-8 space-y-4">
-        {loading && <div className="p-6 text-sm text-slate-500">Hesaplanıyor...</div>}
-        {error && <div className="p-6 text-sm text-red-600">{error}</div>}
-        {!loading && !error && quote && quote.vehicles.map((v) => (
-          <Card key={v.id} className="overflow-hidden">
-            <CardContent className="p-0">
-              <div className="grid grid-cols-1 md:grid-cols-12 gap-4 p-4 items-center">
-                <div className="md:col-span-3">
-                  <img alt={v.name} src="/placeholder.svg" className="w-full h-28 object-contain bg-slate-50 rounded" />
-                </div>
-                <div className="md:col-span-6 space-y-1">
-                  <div className="font-semibold">{v.name}</div>
-                  <div className="text-sm text-slate-600">Max {v.pax} kişi · {v.luggage ?? 0} bagaj</div>
-                  <div className="text-xs text-slate-500">Klima · Ücretsiz Wi‑Fi · İkram</div>
-                </div>
-                <div className="md:col-span-3 flex md:flex-col justify-between items-end gap-2">
-                  <div className="text-right">
-                    <div className="text-xs text-slate-500">{roundTrip ? "Gidiş + Dönüş" : "Tek Yön"}</div>
-                    <div className="text-lg font-bold">{v.price} TL</div>
+        {vehicles.map((v) => {
+          const price = roundTrip ? v.basePrice * 2 : v.basePrice;
+          return (
+            <Card key={v.id} className="overflow-hidden">
+              <CardContent className="p-0">
+                <div className="grid grid-cols-1 md:grid-cols-12 gap-4 p-4 items-center">
+                  <div className="md:col-span-3">
+                    <img alt={v.name} src="/placeholder.svg" className="w-full h-28 object-contain bg-slate-50 rounded" />
                   </div>
-                  <Button className="md:w-full" onClick={() => setDetailsOpen({ id: v.id, name: v.name, price: v.price })}>Bu Aracı Seç</Button>
+                  <div className="md:col-span-6 space-y-1">
+                    <div className="font-semibold">{v.name}</div>
+                    <div className="text-sm text-slate-600">Max {v.pax} kişi · {v.luggage} bagaj</div>
+                    <div className="text-xs text-slate-500">Klima · Ücretsiz Wi‑Fi · İkram</div>
+                  </div>
+                  <div className="md:col-span-3 flex md:flex-col justify-between items-end gap-2">
+                    <div className="text-right">
+                      <div className="text-xs text-slate-500">{roundTrip ? "Gidiş + Dönüş" : "Tek Yön"}</div>
+                      <div className="text-lg font-bold">{price} TL</div>
+                    </div>
+                    <Button className="md:w-full" onClick={() => setDetailsOpen({ id: v.id, name: v.name, price })}>Bu Aracı Seç</Button>
+                  </div>
                 </div>
-              </div>
-            </CardContent>
-          </Card>
-        ))}
+              </CardContent>
+            </Card>
+          );
+        })}
         <div className="flex justify-between">
           <Button variant="outline" onClick={onBack}>Yeni Arama</Button>
         </div>
 
-        {/* Step 2 details dialog */}
         <TransferDetailsDialog
           open={Boolean(detailsOpen)}
           onOpenChange={(o) => !o && setDetailsOpen(null)}
