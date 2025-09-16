@@ -19,6 +19,7 @@ import {
   CommandItem,
   CommandList,
 } from "@/components/ui/command";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { MapPin, Search, Users } from "lucide-react";
 import { toast } from "@/components/ui/use-toast";
 import { cn } from "@/lib/utils";
@@ -105,11 +106,95 @@ function LocationCombobox({
   );
 }
 
+function PassengerSelector({
+  adults,
+  children,
+  babies,
+  onChange,
+}: {
+  adults: number;
+  children: number;
+  babies: number;
+  onChange: (next: { adults: number; children: number; babies: number }) => void;
+}) {
+  const total = adults + children + babies;
+  return (
+    <div className="space-y-1">
+      <Label className="text-xs text-slate-500">Yolcu</Label>
+      <Popover>
+        <PopoverTrigger asChild>
+          <button type="button" className="w-full border rounded-md px-3 py-2 text-sm flex items-center justify-between hover:bg-slate-50 dark:hover:bg-white/5">
+            <span className="flex items-center gap-2"><Users className="h-4 w-4 text-brand" />{`Toplam ${total}`}</span>
+            <span className="text-xs text-slate-500">Yetişkin {adults}, Çocuk {children}, Bebek {babies}</span>
+          </button>
+        </PopoverTrigger>
+        <PopoverContent className="w-[320px]">
+          {[
+            { key: "adults", label: "Yetişkin", value: adults },
+            { key: "children", label: "Çocuk", value: children },
+            { key: "babies", label: "Bebek", value: babies },
+          ].map((row) => (
+            <div key={row.key} className="flex items-center justify-between py-2">
+              <div className="text-sm">{row.label}</div>
+              <div className="flex items-center gap-2">
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  onClick={() => {
+                    const next = { adults, children, babies } as any;
+                    const min = row.key === "adults" ? 1 : 0;
+                    next[row.key] = Math.max(min, row.value - 1);
+                    onChange(next);
+                  }}
+                >
+                  -
+                </Button>
+                <Input
+                  className="w-14 text-center"
+                  type="number"
+                  min={row.key === "adults" ? 1 : 0}
+                  value={row.value}
+                  onChange={(e) => {
+                    const next = { adults, children, babies } as any;
+                    const min = row.key === "adults" ? 1 : 0;
+                    next[row.key] = Math.max(min, Number(e.target.value));
+                    onChange(next);
+                  }}
+                />
+                <Button
+                  type="button"
+                  size="sm"
+                  onClick={() => {
+                    const next = { adults, children, babies } as any;
+                    next[row.key] = row.value + 1;
+                    onChange(next);
+                  }}
+                >
+                  +
+                </Button>
+              </div>
+            </div>
+          ))}
+        </PopoverContent>
+      </Popover>
+    </div>
+  );
+}
+
 export default function TransferModal({ open, onOpenChange }: TransferModalProps) {
   const [from, setFrom] = useState("");
   const [to, setTo] = useState("");
-  const [passengers, setPassengers] = useState(1);
+  const [adults, setAdults] = useState(1);
+  const [children, setChildren] = useState(0);
+  const [babies, setBabies] = useState(0);
+  const passengers = adults + children + babies;
   const [roundTrip, setRoundTrip] = useState(false);
+
+  // Tahsis tab fields
+  const [pickup, setPickup] = useState("");
+  const [dateTime, setDateTime] = useState("");
+  const [hourSlot, setHourSlot] = useState("00:00");
 
   const submit = () => {
     if (!from || !to) {
@@ -118,7 +203,7 @@ export default function TransferModal({ open, onOpenChange }: TransferModalProps
     }
     toast({
       title: "Arama başlatıldı",
-      description: `${from} → ${to} | Yolcu: ${passengers} | ${roundTrip ? "Gidiş-Dönüş" : "Tek Yön"}`,
+      description: `${from} → ${to} | Yolcu: ${passengers} (Yetişkin ${adults}, Çocuk ${children}, Bebek ${babies}) | ${roundTrip ? "Gidiş-Dönüş" : "Tek Yön"}`,
     });
     onOpenChange(false);
   };
@@ -143,18 +228,16 @@ export default function TransferModal({ open, onOpenChange }: TransferModalProps
                 <LocationCombobox label="Nereye" value={to} onChange={setTo} placeholder="Varış noktası" />
               </div>
               <div className="md:col-span-2">
-                <Label className="text-xs text-slate-500">Yolcu Sayısı</Label>
-                <div className="flex items-center gap-2 border rounded-md px-3 py-2">
-                  <Users className="h-4 w-4 text-brand" />
-                  <Input
-                    type="number"
-                    min={1}
-                    max={20}
-                    value={passengers}
-                    onChange={(e) => setPassengers(Math.max(1, Math.min(20, Number(e.target.value))))}
-                    className="border-0 p-0 focus-visible:ring-0"
-                  />
-                </div>
+                <PassengerSelector
+                  adults={adults}
+                  children={children}
+                  babies={babies}
+                  onChange={({ adults: a, children: c, babies: b }) => {
+                    setAdults(a);
+                    setChildren(c);
+                    setBabies(b);
+                  }}
+                />
               </div>
               <div className="md:col-span-3 flex items-center gap-3">
                 <Switch id="roundtrip" checked={roundTrip} onCheckedChange={setRoundTrip} />
@@ -171,25 +254,55 @@ export default function TransferModal({ open, onOpenChange }: TransferModalProps
             <div className="mt-4 space-y-3">
               <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                 <div>
-                  <Label className="text-xs text-slate-500">Nereden</Label>
-                  <Input placeholder="Örn. Antalya" />
+                  <Label className="text-xs text-slate-500">Alış yeri</Label>
+                  <Input placeholder="Örn. Antalya" value={pickup} onChange={(e) => setPickup(e.target.value)} />
                 </div>
                 <div>
-                  <Label className="text-xs text-slate-500">Nereye</Label>
-                  <Input placeholder="Örn. Belek" />
+                  <Label className="text-xs text-slate-500">Tarih ve Saat</Label>
+                  <Input type="datetime-local" value={dateTime} onChange={(e) => setDateTime(e.target.value)} />
                 </div>
               </div>
               <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
                 <div>
-                  <Label className="text-xs text-slate-500">Araç Tipi</Label>
-                  <Input placeholder="Sedan / Minivan / VIP" />
+                  <Label className="text-xs text-slate-500">Saat Dilimi</Label>
+                  <Select value={hourSlot} onValueChange={setHourSlot}>
+                    <SelectTrigger>
+                      <SelectValue placeholder="Saat seçin" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {Array.from({ length: 24 }).map((_, i) => {
+                        const hh = String(i).padStart(2, "0");
+                        return (
+                          <SelectItem key={hh} value={`${hh}:00`}>
+                            {hh}:00
+                          </SelectItem>
+                        );
+                      })}
+                    </SelectContent>
+                  </Select>
                 </div>
                 <div>
-                  <Label className="text-xs text-slate-500">Yolcu Sayısı</Label>
-                  <Input type="number" min={1} defaultValue={1} />
+                  <PassengerSelector
+                    adults={adults}
+                    children={children}
+                    babies={babies}
+                    onChange={({ adults: a, children: c, babies: b }) => {
+                      setAdults(a);
+                      setChildren(c);
+                      setBabies(b);
+                    }}
+                  />
                 </div>
                 <div className="flex items-end">
-                  <Button className="w-full" onClick={() => toast({ title: "Tahsis talebi gönderildi" })}>
+                  <Button
+                    className="w-full"
+                    onClick={() =>
+                      toast({
+                        title: "Tahsis talebi gönderildi",
+                        description: `Alış: ${pickup} | Zaman: ${dateTime || hourSlot} | Yolcu: ${adults + children + babies} (Yetişkin ${adults}, Çocuk ${children}, Bebek ${babies})`,
+                      })
+                    }
+                  >
                     ARA
                   </Button>
                 </div>
