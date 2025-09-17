@@ -206,6 +206,7 @@ type DetailsData = {
 
 import ExtrasModal, { type ExtrasSelection } from "@/components/transfers/ExtrasModal";
 import PaymentModal from "@/components/transfers/PaymentModal";
+import TransferVoucherModal from "@/components/transfers/TransferVoucherModal";
 
 function TransferDetailsDialog({ open, onOpenChange, data }: { open: boolean; onOpenChange: (o: boolean) => void; data: DetailsData }) {
   const [name, setName] = useState("");
@@ -383,7 +384,7 @@ function ResultsView({ from, to, roundTrip, passengers, onBack }: ResultsViewPro
             notes: [
               "Araçta şoföre ödeme opsiyonu",
               "Koşulsuz iptal hakkı",
-              "Şehir içi transfer için uygun",
+              "Şehir i��i transfer için uygun",
               "Şehirler arası transfer için uygun",
             ],
           },
