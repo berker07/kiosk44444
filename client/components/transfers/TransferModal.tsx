@@ -204,6 +204,9 @@ type DetailsData = {
   vehicle?: { id: string; name: string; price: number } | null;
 };
 
+import ExtrasModal, { type ExtrasSelection } from "@/components/transfers/ExtrasModal";
+import PaymentModal from "@/components/transfers/PaymentModal";
+
 function TransferDetailsDialog({ open, onOpenChange, data }: { open: boolean; onOpenChange: (o: boolean) => void; data: DetailsData }) {
   const [name, setName] = useState("");
   const [meetName, setMeetName] = useState("");
@@ -218,9 +221,14 @@ function TransferDetailsDialog({ open, onOpenChange, data }: { open: boolean; on
   const addOther = () => setOthers((arr) => [...arr, ""]);
   const updateOther = (i: number, v: string) => setOthers((arr) => arr.map((x, idx) => (idx === i ? v : x)));
 
+  const [extrasOpen, setExtrasOpen] = useState(false);
+  const [paymentOpen, setPaymentOpen] = useState(false);
+  const [extras, setExtras] = useState<ExtrasSelection>([]);
+  const extrasTotal = extras.reduce((s, r) => s + r.qty * r.priceEUR, 0);
+
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-2xl w-[95vw]">
+      <DialogContent className="w-[80vw] max-w-5xl">
         <DialogHeader>
           <DialogTitle>2. Adım: Yolcu Bilgileri</DialogTitle>
         </DialogHeader>
@@ -300,10 +308,32 @@ function TransferDetailsDialog({ open, onOpenChange, data }: { open: boolean; on
 
           <div className="flex justify-end gap-2">
             <Button variant="outline" onClick={() => onOpenChange(false)}>Vazgeç</Button>
-            <Button onClick={() => { onOpenChange(false); toast({ title: "Talebiniz alındı", description: `${data.vehicle?.name || "Araç"} için rezervasyon isteği gönderildi.` }); }}>Devam</Button>
+            <Button onClick={() => setExtrasOpen(true)}>Devam</Button>
           </div>
         </div>
       </DialogContent>
+
+      <ExtrasModal
+        open={extrasOpen}
+        onOpenChange={setExtrasOpen}
+        onConfirm={(rows, total) => {
+          setExtras(rows);
+          setExtrasOpen(false);
+          setPaymentOpen(true);
+        }}
+      />
+
+      <PaymentModal
+        open={paymentOpen}
+        onOpenChange={setPaymentOpen}
+        amountEUR={(data.vehicle?.price || 0) + extrasTotal}
+        route={data.route}
+        onCashConfirm={(code) => {
+          setPaymentOpen(false);
+          onOpenChange(false);
+          toast({ title: "Rezervasyon oluşturuldu", description: `Kod: ${code}` });
+        }}
+      />
     </Dialog>
   );
 }
@@ -470,7 +500,7 @@ export default function TransferModal({ open, onOpenChange }: TransferModalProps
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-3xl w-[95vw]">
+      <DialogContent className="w-[80vw] max-w-6xl">
         <DialogHeader>
           <DialogTitle>Rezervasyon Formu</DialogTitle>
         </DialogHeader>
@@ -589,7 +619,7 @@ export default function TransferModal({ open, onOpenChange }: TransferModalProps
 
       {/* Yolcu modal */}
       <Dialog open={passengerOpen} onOpenChange={setPassengerOpen}>
-        <DialogContent className="sm:max-w-md">
+        <DialogContent className="w-[80vw] max-w-md">
           <DialogHeader>
             <DialogTitle>Yolcu Seçimi</DialogTitle>
           </DialogHeader>
