@@ -223,6 +223,8 @@ function TransferDetailsDialog({ open, onOpenChange, data }: { open: boolean; on
 
   const [extrasOpen, setExtrasOpen] = useState(false);
   const [paymentOpen, setPaymentOpen] = useState(false);
+  const [voucherOpen, setVoucherOpen] = useState(false);
+  const [voucherCode, setVoucherCode] = useState<string | null>(null);
   const [extras, setExtras] = useState<ExtrasSelection>([]);
   const extrasTotal = extras.reduce((s, r) => s + r.qty * r.priceEUR, 0);
 
