@@ -47,6 +47,36 @@ const rooms: (Room & { img: string })[] = [
     ],
     features: ["İki Yatak Odası", "Bebek Yatağı Opsiyonu"],
   },
+  {
+    name: "Deluxe Oda",
+    img: "https://images.unsplash.com/photo-1519710164239-da123dc03ef4?q=80&w=1200&auto=format&fit=crop",
+    description: "Geniş yaşam alanı ve lüks donanım.",
+    images: [
+      "https://images.unsplash.com/photo-1519710164239-da123dc03ef4?q=80&w=1200&auto=format&fit=crop",
+      "https://images.unsplash.com/photo-1551776235-dde6d4829808?q=80&w=1200&auto=format&fit=crop",
+    ],
+    features: ["Kanepe", "Yağmur Duş", "Premium Buklet"],
+  },
+  {
+    name: "Suite",
+    img: "https://images.unsplash.com/photo-1499696010180-025ef0c6e1dc?q=80&w=1200&auto=format&fit=crop",
+    description: "Ayrı oturma odası ve geniş balkon.",
+    images: [
+      "https://images.unsplash.com/photo-1499696010180-025ef0c6e1dc?q=80&w=1200&auto=format&fit=crop",
+      "https://images.unsplash.com/photo-1512453979798-5ea266f8880c?q=80&w=1200&auto=format&fit=crop",
+    ],
+    features: ["Oturma Alanı", "Balkon", "Deniz Manzarası"],
+  },
+  {
+    name: "Ekonomik Oda",
+    img: "https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?q=80&w=1200&auto=format&fit=crop",
+    description: "Bütçe dostu, kompakt çözüm.",
+    images: [
+      "https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?q=80&w=1200&auto=format&fit=crop",
+      "https://images.unsplash.com/photo-1445019980597-93fa8acb246c?q=80&w=1200&auto=format&fit=crop",
+    ],
+    features: ["Konforlu Yatak", "Sessiz Oda"],
+  },
 ];
 
 const gallery = [
