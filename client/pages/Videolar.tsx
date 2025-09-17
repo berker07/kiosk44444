@@ -8,28 +8,44 @@ import {
 } from "@/components/ui/carousel";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
+import RoomModal, { type Room } from "@/components/hotel/RoomModal";
 
 const heroSlides = [
-  "https://images.unsplash.com/photo-1501117716987-c8e7ecb49ace?q=80&w=1600&auto=format&fit=crop",
-  "https://images.unsplash.com/photo-1501117716987-c8e7ecb49ace?q=80&w=1600&auto=format&fit=crop",
-  "/placeholder.svg",
+  "https://images.unsplash.com/photo-1505691938895-1758d7feb511?q=80&w=1920&auto=format&fit=crop",
+  "https://images.unsplash.com/photo-1487730116645-74489c95b41b?q=80&w=1920&auto=format&fit=crop",
+  "https://images.unsplash.com/photo-1507525428034-b723cf961d3e?q=80&w=1920&auto=format&fit=crop",
 ];
 
-const rooms = [
+const rooms: (Room & { img: string })[] = [
   {
     name: "Standart Oda",
     img: "https://images.unsplash.com/photo-1505693416388-ac5ce068fe85?q=80&w=1200&auto=format&fit=crop",
-    desc: "Konforlu ve modern dizayn.",
+    description: "Şehir manzaralı, konforlu yatak ve modern banyo.",
+    images: [
+      "https://images.unsplash.com/photo-1505693416388-ac5ce068fe85?q=80&w=1200&auto=format&fit=crop",
+      "https://images.unsplash.com/photo-1521783988139-893ce1e2eebf?q=80&w=1200&auto=format&fit=crop",
+    ],
+    features: ["Çift/İkiz Yatak", "Klima", "Minibar", "Smart TV"],
   },
   {
     name: "Deniz Manzaralı",
     img: "https://images.unsplash.com/photo-1496412705862-e0088f16f791?q=80&w=1200&auto=format&fit=crop",
-    desc: "Uyanınca Akdeniz.",
+    description: "Akdeniz manzarası, balkon ve geniş iç mekan.",
+    images: [
+      "https://images.unsplash.com/photo-1496412705862-e0088f16f791?q=80&w=1200&auto=format&fit=crop",
+      "https://images.unsplash.com/photo-1519823551278-64ac92734fb1?q=80&w=1200&auto=format&fit=crop",
+    ],
+    features: ["Balkon", "Kahve Makinesi", "Hızlı Wi‑Fi"],
   },
   {
     name: "Aile Odası",
     img: "https://images.unsplash.com/photo-1521783988139-893ce1e2eebf?q=80&w=1200&auto=format&fit=crop",
-    desc: "Geniş ve ferah.",
+    description: "Çocuklu aileler için iki odalı geniş çözüm.",
+    images: [
+      "https://images.unsplash.com/photo-1521783988139-893ce1e2eebf?q=80&w=1200&auto=format&fit=crop",
+      "https://images.unsplash.com/photo-1470246973918-29a93221c455?q=80&w=1200&auto=format&fit=crop",
+    ],
+    features: ["İki Yatak Odası", "Bebek Yatağı Opsiyonu"],
   },
 ];
 
@@ -44,6 +60,9 @@ const gallery = [
 
 export default function Videolar() {
   const [form, setForm] = useState({ name: "", email: "", message: "" });
+  const [roomOpen, setRoomOpen] = useState(false);
+  const [activeRoom, setActiveRoom] = useState<Room | null>(null);
+
   return (
     <div className="min-h-screen">
       {/* Hero Slider */}
@@ -70,7 +89,7 @@ export default function Videolar() {
       </section>
 
       {/* About */}
-      <section id="about" className="py-16 md:py-24">
+      <section id="about" className="py-16 md:py-24 shape-about">
         <div className="max-w-6xl mx-auto px-6 grid md:grid-cols-2 gap-8 items-center">
           <div>
             <h2 className="text-2xl md:text-3xl font-bold">Hakkımızda</h2>
@@ -87,18 +106,27 @@ export default function Videolar() {
         </div>
       </section>
 
-      {/* Rooms */}
-      <section id="rooms" className="py-16 md:py-24 bg-slate-50 dark:bg-neutral-900/30">
-        <div className="max-w-6xl mx-auto px-6">
+      {/* Rooms with background + overlay */}
+      <section id="rooms" className="relative py-16 md:py-24">
+        <div
+          className="absolute inset-0 -z-10"
+          style={{
+            backgroundImage: `url(${rooms[0].img})`,
+            backgroundSize: "cover",
+            backgroundPosition: "center",
+          }}
+        />
+        <div className="absolute inset-0 bg-black/40 -z-10" />
+        <div className="max-w-6xl mx-auto px-6 text-white">
           <h2 className="text-2xl md:text-3xl font-bold">Oda Tipleri</h2>
           <div className="grid md:grid-cols-3 gap-6 mt-6">
             {rooms.map((r) => (
-              <Card key={r.name}>
+              <Card key={r.name} className="bg-white/90 text-foreground hover:shadow-lg transition" onClick={() => { setActiveRoom(r); setRoomOpen(true); }}>
                 <CardContent className="p-0">
                   <img src={r.img} alt={r.name} className="w-full h-48 md:h-56 object-cover rounded-t-lg" />
                   <div className="p-4">
                     <div className="font-semibold">{r.name}</div>
-                    <p className="text-sm text-slate-600 mt-1">{r.desc}</p>
+                    <p className="text-sm text-slate-600 mt-1">{r.description}</p>
                   </div>
                 </CardContent>
               </Card>
@@ -107,20 +135,20 @@ export default function Videolar() {
         </div>
       </section>
 
-      {/* Gallery */}
-      <section id="gallery" className="py-16 md:py-24">
+      {/* Gallery with fixed modern bg */}
+      <section id="gallery" className="py-16 md:py-24 gallery-fixed">
         <div className="max-w-6xl mx-auto px-6">
           <h2 className="text-2xl md:text-3xl font-bold">Galeri</h2>
           <div className="mt-6 grid grid-cols-2 md:grid-cols-3 gap-3">
             {gallery.map((g, i) => (
-              <img key={i} src={g} alt="galeri" className="w-full h-40 md:h-48 object-cover rounded-lg" />)
-            )}
+              <img key={i} src={g} alt="galeri" className="w-full h-40 md:h-48 object-cover rounded-lg" />
+            ))}
           </div>
         </div>
       </section>
 
-      {/* Contact */}
-      <section id="contact" className="py-16 md:py-24 bg-slate-50 dark:bg-neutral-900/30">
+      {/* Contact with shape */}
+      <section id="contact" className="py-16 md:py-24 shape-contact">
         <div className="max-w-6xl mx-auto px-6 grid lg:grid-cols-2 gap-8">
           <div>
             <h2 className="text-2xl md:text-3xl font-bold">İletişim</h2>
@@ -179,6 +207,8 @@ export default function Videolar() {
       <footer className="h-20 grid place-items-center text-sm text-slate-600 border-t">
         Coprigyt 2025 Türkiye Tourbox
       </footer>
+
+      <RoomModal open={roomOpen} onOpenChange={setRoomOpen} room={activeRoom} />
     </div>
   );
 }
