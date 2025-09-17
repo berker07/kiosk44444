@@ -104,16 +104,23 @@ export default function Videolar() {
             {heroSlides.map((src, i) => (
               <CarouselItem key={i} className="h-full">
                 <div className="h-full w-full">
-                  <img src={src} alt="hero" className="h-full w-full object-cover" />
+                  <img
+                    src={src}
+                    alt="hero"
+                    className="h-full w-full object-cover"
+                  />
                 </div>
               </CarouselItem>
             ))}
           </CarouselContent>
         </Carousel>
         <div className="absolute inset-x-0 bottom-6 mx-auto max-w-5xl text-white px-6">
-          <h1 className="text-3xl md:text-5xl font-extrabold drop-shadow">On Hotel Antalya</h1>
+          <h1 className="text-3xl md:text-5xl font-extrabold drop-shadow">
+            On Hotel Antalya
+          </h1>
           <p className="max-w-xl mt-2 drop-shadow text-sm md:text-base">
-            Akdeniz’in en güzel koylarına komşu, şehir merkezinde konforlu bir kaçamak.
+            Akdeniz’in en güzel koylarına komşu, şehir merkezinde konforlu bir
+            kaçamak.
           </p>
         </div>
       </section>
@@ -124,8 +131,9 @@ export default function Videolar() {
           <div>
             <h2 className="text-2xl md:text-3xl font-bold">Hakkımızda</h2>
             <p className="mt-4 text-slate-600 leading-relaxed">
-              On Hotel, misafirlerine modern konforu ve sıcak bir atmosferi bir arada sunar. Denize
-              sıfır konumu, zengin kahvaltısı ve güler yüzlü hizmetiyle unutulmaz bir tatil deneyimi sağlar.
+              On Hotel, misafirlerine modern konforu ve sıcak bir atmosferi bir
+              arada sunar. Denize sıfır konumu, zengin kahvaltısı ve güler yüzlü
+              hizmetiyle unutulmaz bir tatil deneyimi sağlar.
             </p>
           </div>
           <img
@@ -155,13 +163,28 @@ export default function Videolar() {
               <CarouselNext />
               <CarouselContent>
                 {rooms.map((r) => (
-                  <CarouselItem key={r.name} className="basis-full md:basis-1/3">
-                    <Card className="bg-white/90 text-foreground hover:shadow-lg transition" onClick={() => { setActiveRoom(r); setRoomOpen(true); }}>
+                  <CarouselItem
+                    key={r.name}
+                    className="basis-full md:basis-1/3"
+                  >
+                    <Card
+                      className="bg-white/90 text-foreground hover:shadow-lg transition"
+                      onClick={() => {
+                        setActiveRoom(r);
+                        setRoomOpen(true);
+                      }}
+                    >
                       <CardContent className="p-0">
-                        <img src={r.img} alt={r.name} className="w-full h-48 md:h-56 object-cover rounded-t-lg" />
+                        <img
+                          src={r.img}
+                          alt={r.name}
+                          className="w-full h-48 md:h-56 object-cover rounded-t-lg"
+                        />
                         <div className="p-4">
                           <div className="font-semibold">{r.name}</div>
-                          <p className="text-sm text-slate-600 mt-1">{r.description}</p>
+                          <p className="text-sm text-slate-600 mt-1">
+                            {r.description}
+                          </p>
                         </div>
                       </CardContent>
                     </Card>
@@ -179,7 +202,12 @@ export default function Videolar() {
           <h2 className="text-2xl md:text-3xl font-bold">Galeri</h2>
           <div className="mt-6 grid grid-cols-2 md:grid-cols-3 gap-3">
             {gallery.map((g, i) => (
-              <img key={i} src={g} alt="galeri" className="w-full h-40 md:h-48 object-cover rounded-lg" />
+              <img
+                key={i}
+                src={g}
+                alt="galeri"
+                className="w-full h-40 md:h-48 object-cover rounded-lg"
+              />
             ))}
           </div>
         </div>
@@ -220,7 +248,9 @@ export default function Videolar() {
                 onChange={(e) => setForm({ ...form, message: e.target.value })}
                 required
               />
-              <Button type="submit" className="w-full md:w-auto">Gönder</Button>
+              <Button type="submit" className="w-full md:w-auto">
+                Gönder
+              </Button>
             </form>
           </div>
           <div>

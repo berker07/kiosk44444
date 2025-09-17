@@ -1,5 +1,16 @@
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { Carousel, CarouselContent, CarouselItem, CarouselNext, CarouselPrevious } from "@/components/ui/carousel";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import {
+  Carousel,
+  CarouselContent,
+  CarouselItem,
+  CarouselNext,
+  CarouselPrevious,
+} from "@/components/ui/carousel";
 
 export type Room = {
   name: string;
@@ -8,7 +19,15 @@ export type Room = {
   features?: string[];
 };
 
-export default function RoomModal({ open, onOpenChange, room }: { open: boolean; onOpenChange: (o: boolean) => void; room: Room | null }) {
+export default function RoomModal({
+  open,
+  onOpenChange,
+  room,
+}: {
+  open: boolean;
+  onOpenChange: (o: boolean) => void;
+  room: Room | null;
+}) {
   if (!room) return null;
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -24,14 +43,20 @@ export default function RoomModal({ open, onOpenChange, room }: { open: boolean;
               <CarouselContent>
                 {room.images.map((src, i) => (
                   <CarouselItem key={i}>
-                    <img src={src} alt={`${room.name} ${i + 1}`} className="w-full h-64 md:h-80 object-cover rounded" />
+                    <img
+                      src={src}
+                      alt={`${room.name} ${i + 1}`}
+                      className="w-full h-64 md:h-80 object-cover rounded"
+                    />
                   </CarouselItem>
                 ))}
               </CarouselContent>
             </Carousel>
           </div>
           <div>
-            <p className="text-sm text-slate-600 leading-relaxed">{room.description}</p>
+            <p className="text-sm text-slate-600 leading-relaxed">
+              {room.description}
+            </p>
             {room.features && (
               <ul className="mt-3 space-y-1 text-sm">
                 {room.features.map((f) => (

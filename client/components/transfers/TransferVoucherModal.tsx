@@ -1,11 +1,23 @@
 import { useState } from "react";
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
-import { CheckCircle2, Users, Calendar, Plane, MapPin, BadgeCheck } from "lucide-react";
+import {
+  CheckCircle2,
+  Users,
+  Calendar,
+  Plane,
+  MapPin,
+  BadgeCheck,
+} from "lucide-react";
 
 export type TransferVoucherData = {
   code: string;
@@ -50,7 +62,11 @@ export default function TransferVoucherModal({
     await fetch("/api/voucher-email", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ to: email, subject: `Transfer Voucher ${data.code}`, html }),
+      body: JSON.stringify({
+        to: email,
+        subject: `Transfer Voucher ${data.code}`,
+        html,
+      }),
     });
   }
 
@@ -69,15 +85,32 @@ export default function TransferVoucherModal({
                 <BadgeCheck className="h-5 w-5" />
                 <span className="text-xs">Onaylandı</span>
               </div>
-              <div className="text-2xl font-extrabold tracking-wider">{data.code}</div>
-              <div className="text-sm text-slate-600">{data.route} • {data.roundTrip ? "Gidiş + Dönüş" : "Tek Yön"}</div>
+              <div className="text-2xl font-extrabold tracking-wider">
+                {data.code}
+              </div>
+              <div className="text-sm text-slate-600">
+                {data.route} • {data.roundTrip ? "Gidiş + Dönüş" : "Tek Yön"}
+              </div>
               <div className="grid grid-cols-1 gap-2 mt-2 text-sm">
-                <div className="flex items-center gap-2"><Users className="h-4 w-4" /> Yetişkin {data.passengers.adults}, Çocuk {data.passengers.children}, Bebek {data.passengers.babies}</div>
-                <div className="flex items-center gap-2"><Calendar className="h-4 w-4" /> Geliş: {data.arrivalDateTime || "-"}</div>
+                <div className="flex items-center gap-2">
+                  <Users className="h-4 w-4" /> Yetişkin{" "}
+                  {data.passengers.adults}, Çocuk {data.passengers.children},
+                  Bebek {data.passengers.babies}
+                </div>
+                <div className="flex items-center gap-2">
+                  <Calendar className="h-4 w-4" /> Geliş:{" "}
+                  {data.arrivalDateTime || "-"}
+                </div>
                 {data.roundTrip && (
-                  <div className="flex items-center gap-2"><Calendar className="h-4 w-4" /> Dönüş: {data.returnDate || "-"} {data.returnPickup || ""}</div>
+                  <div className="flex items-center gap-2">
+                    <Calendar className="h-4 w-4" /> Dönüş:{" "}
+                    {data.returnDate || "-"} {data.returnPickup || ""}
+                  </div>
                 )}
-                <div className="flex items-center gap-2"><Plane className="h-4 w-4" /> Uçuş: {data.flightGo || "-"} {data.flightReturn ? `(Dönüş: ${data.flightReturn})` : ""}</div>
+                <div className="flex items-center gap-2">
+                  <Plane className="h-4 w-4" /> Uçuş: {data.flightGo || "-"}{" "}
+                  {data.flightReturn ? `(Dönüş: ${data.flightReturn})` : ""}
+                </div>
               </div>
             </div>
             <div className="space-y-2">
@@ -101,12 +134,18 @@ export default function TransferVoucherModal({
           <div className="flex items-end gap-2">
             <div>
               <Label>E‑posta</Label>
-              <Input value={email} onChange={(e) => setEmail(e.target.value)} placeholder="ornek@eposta.com" />
+              <Input
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                placeholder="ornek@eposta.com"
+              />
             </div>
             <Button onClick={sendMail}>Voucher Mail Gönder</Button>
           </div>
           <div className="flex gap-2">
-            <Button variant="outline" onClick={() => window.print()}>Yazdır</Button>
+            <Button variant="outline" onClick={() => window.print()}>
+              Yazdır
+            </Button>
             <Button onClick={() => onOpenChange(false)}>Kapat</Button>
           </div>
         </div>

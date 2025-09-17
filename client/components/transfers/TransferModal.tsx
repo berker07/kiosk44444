@@ -10,7 +10,11 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
-import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from "@/components/ui/popover";
 import {
   Command,
   CommandEmpty,
@@ -19,7 +23,13 @@ import {
   CommandItem,
   CommandList,
 } from "@/components/ui/command";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { Card, CardContent } from "@/components/ui/card";
 import { MapPin, Search, Users } from "lucide-react";
 import { toast } from "@/components/ui/use-toast";
@@ -116,7 +126,11 @@ function PassengerSelector({
   adults: number;
   children: number;
   babies: number;
-  onChange: (next: { adults: number; children: number; babies: number }) => void;
+  onChange: (next: {
+    adults: number;
+    children: number;
+    babies: number;
+  }) => void;
 }) {
   const total = adults + children + babies;
   return (
@@ -124,9 +138,17 @@ function PassengerSelector({
       <Label className="text-xs text-slate-500">Yolcu</Label>
       <Popover>
         <PopoverTrigger asChild>
-          <button type="button" className="w-full border rounded-md px-3 py-2 text-sm flex items-center justify-between hover:bg-slate-50 dark:hover:bg-white/5">
-            <span className="flex items-center gap-2"><Users className="h-4 w-4 text-brand" />{`Toplam ${total}`}</span>
-            <span className="text-xs text-slate-500">Yetişkin {adults}, Çocuk {children}, Bebek {babies}</span>
+          <button
+            type="button"
+            className="w-full border rounded-md px-3 py-2 text-sm flex items-center justify-between hover:bg-slate-50 dark:hover:bg-white/5"
+          >
+            <span className="flex items-center gap-2">
+              <Users className="h-4 w-4 text-brand" />
+              {`Toplam ${total}`}
+            </span>
+            <span className="text-xs text-slate-500">
+              Yetişkin {adults}, Çocuk {children}, Bebek {babies}
+            </span>
           </button>
         </PopoverTrigger>
         <PopoverContent className="w-[320px]">
@@ -135,7 +157,10 @@ function PassengerSelector({
             { key: "children", label: "Çocuk", value: children },
             { key: "babies", label: "Bebek", value: babies },
           ].map((row) => (
-            <div key={row.key} className="flex items-center justify-between py-2">
+            <div
+              key={row.key}
+              className="flex items-center justify-between py-2"
+            >
               <div className="text-sm">{row.label}</div>
               <div className="flex items-center gap-2">
                 <Button
@@ -204,11 +229,21 @@ type DetailsData = {
   vehicle?: { id: string; name: string; price: number } | null;
 };
 
-import ExtrasModal, { type ExtrasSelection } from "@/components/transfers/ExtrasModal";
+import ExtrasModal, {
+  type ExtrasSelection,
+} from "@/components/transfers/ExtrasModal";
 import PaymentModal from "@/components/transfers/PaymentModal";
 import TransferVoucherModal from "@/components/transfers/TransferVoucherModal";
 
-function TransferDetailsDialog({ open, onOpenChange, data }: { open: boolean; onOpenChange: (o: boolean) => void; data: DetailsData }) {
+function TransferDetailsDialog({
+  open,
+  onOpenChange,
+  data,
+}: {
+  open: boolean;
+  onOpenChange: (o: boolean) => void;
+  data: DetailsData;
+}) {
   const [name, setName] = useState("");
   const [meetName, setMeetName] = useState("");
   const [flightCode, setFlightCode] = useState("");
@@ -220,7 +255,8 @@ function TransferDetailsDialog({ open, onOpenChange, data }: { open: boolean; on
   const [note, setNote] = useState("");
 
   const addOther = () => setOthers((arr) => [...arr, ""]);
-  const updateOther = (i: number, v: string) => setOthers((arr) => arr.map((x, idx) => (idx === i ? v : x)));
+  const updateOther = (i: number, v: string) =>
+    setOthers((arr) => arr.map((x, idx) => (idx === i ? v : x)));
 
   const [extrasOpen, setExtrasOpen] = useState(false);
   const [paymentOpen, setPaymentOpen] = useState(false);
@@ -244,15 +280,27 @@ function TransferDetailsDialog({ open, onOpenChange, data }: { open: boolean; on
               </div>
               <div>
                 <div className="text-slate-500">Araç</div>
-                <div className="font-medium">{data.vehicle?.name || "—"} {data.vehicle?.price ? `· ${data.vehicle.price} TL` : ""}</div>
+                <div className="font-medium">
+                  {data.vehicle?.name || "—"}{" "}
+                  {data.vehicle?.price ? `· ${data.vehicle.price} TL` : ""}
+                </div>
               </div>
               <div>
                 <div className="text-slate-500">Yolcu</div>
-                <div className="font-medium">Toplam {data.passengers.adults + data.passengers.children + data.passengers.babies} (Y {data.passengers.adults} / Ç {data.passengers.children} / B {data.passengers.babies})</div>
+                <div className="font-medium">
+                  Toplam{" "}
+                  {data.passengers.adults +
+                    data.passengers.children +
+                    data.passengers.babies}{" "}
+                  (Y {data.passengers.adults} / Ç {data.passengers.children} / B{" "}
+                  {data.passengers.babies})
+                </div>
               </div>
               <div>
                 <div className="text-slate-500">Tip</div>
-                <div className="font-medium">{data.roundTrip ? "Gidiş-Dönüş" : "Tek Yön"}</div>
+                <div className="font-medium">
+                  {data.roundTrip ? "Gidiş-Dönüş" : "Tek Yön"}
+                </div>
               </div>
             </CardContent>
           </Card>
@@ -260,33 +308,61 @@ function TransferDetailsDialog({ open, onOpenChange, data }: { open: boolean; on
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
             <div>
               <Label>Ad Soyad</Label>
-              <Input value={name} onChange={(e) => setName(e.target.value)} placeholder="Ad Soyad" />
+              <Input
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+                placeholder="Ad Soyad"
+              />
             </div>
             <div>
               <Label>Karşılama İsmi</Label>
-              <Input value={meetName} onChange={(e) => setMeetName(e.target.value)} placeholder="Pankartta yazsın" />
+              <Input
+                value={meetName}
+                onChange={(e) => setMeetName(e.target.value)}
+                placeholder="Pankartta yazsın"
+              />
             </div>
             <div>
               <Label>Uçuş Kodu</Label>
-              <Input value={flightCode} onChange={(e) => setFlightCode(e.target.value)} placeholder="TK1234" />
+              <Input
+                value={flightCode}
+                onChange={(e) => setFlightCode(e.target.value)}
+                placeholder="TK1234"
+              />
             </div>
             <div>
               <Label>Geliş Tarihi ve Saati</Label>
-              <Input type="datetime-local" value={arrival} onChange={(e) => setArrival(e.target.value)} />
+              <Input
+                type="datetime-local"
+                value={arrival}
+                onChange={(e) => setArrival(e.target.value)}
+              />
             </div>
             {data.roundTrip && (
               <>
                 <div>
                   <Label>Dönüş Tarihi</Label>
-                  <Input type="date" value={returnDate} onChange={(e) => setReturnDate(e.target.value)} />
+                  <Input
+                    type="date"
+                    value={returnDate}
+                    onChange={(e) => setReturnDate(e.target.value)}
+                  />
                 </div>
                 <div>
                   <Label>Otel Alınış Saati</Label>
-                  <Input type="time" value={returnPickup} onChange={(e) => setReturnPickup(e.target.value)} />
+                  <Input
+                    type="time"
+                    value={returnPickup}
+                    onChange={(e) => setReturnPickup(e.target.value)}
+                  />
                 </div>
                 <div className="md:col-span-2">
                   <Label>Dönüş Uçuş Kodu</Label>
-                  <Input value={returnFlight} onChange={(e) => setReturnFlight(e.target.value)} placeholder="TK1235" />
+                  <Input
+                    value={returnFlight}
+                    onChange={(e) => setReturnFlight(e.target.value)}
+                    placeholder="TK1235"
+                  />
                 </div>
               </>
             )}
@@ -295,22 +371,41 @@ function TransferDetailsDialog({ open, onOpenChange, data }: { open: boolean; on
           <div className="space-y-2">
             <div className="flex items-center justify-between">
               <Label>Diğer Yolcular</Label>
-              <Button type="button" size="sm" variant="outline" onClick={addOther}>+ Ekle</Button>
+              <Button
+                type="button"
+                size="sm"
+                variant="outline"
+                onClick={addOther}
+              >
+                + Ekle
+              </Button>
             </div>
             <div className="space-y-2">
               {others.map((v, i) => (
-                <Input key={i} value={v} onChange={(e) => updateOther(i, e.target.value)} placeholder={`Yolcu ${i + 2} Ad Soyad`} />
+                <Input
+                  key={i}
+                  value={v}
+                  onChange={(e) => updateOther(i, e.target.value)}
+                  placeholder={`Yolcu ${i + 2} Ad Soyad`}
+                />
               ))}
             </div>
           </div>
 
           <div>
             <Label>Şoföre Not</Label>
-            <Textarea rows={3} value={note} onChange={(e) => setNote(e.target.value)} placeholder="Özel istekleriniz" />
+            <Textarea
+              rows={3}
+              value={note}
+              onChange={(e) => setNote(e.target.value)}
+              placeholder="Özel istekleriniz"
+            />
           </div>
 
           <div className="flex justify-end gap-2">
-            <Button variant="outline" onClick={() => onOpenChange(false)}>Vazgeç</Button>
+            <Button variant="outline" onClick={() => onOpenChange(false)}>
+              Vazgeç
+            </Button>
             <Button onClick={() => setExtrasOpen(true)}>Devam</Button>
           </div>
         </div>
@@ -341,153 +436,226 @@ function TransferDetailsDialog({ open, onOpenChange, data }: { open: boolean; on
       <TransferVoucherModal
         open={voucherOpen}
         onOpenChange={setVoucherOpen}
-        data={voucherCode ? {
-          code: voucherCode,
-          name,
-          meetName,
-          passengers: data.passengers,
-          route: data.route,
-          roundTrip: data.roundTrip,
-          arrivalDateTime: arrival,
-          returnDate,
-          returnPickup,
-          flightGo: flightCode,
-          flightReturn: returnFlight,
-          note,
-        } : null}
+        data={
+          voucherCode
+            ? {
+                code: voucherCode,
+                name,
+                meetName,
+                passengers: data.passengers,
+                route: data.route,
+                roundTrip: data.roundTrip,
+                arrivalDateTime: arrival,
+                returnDate,
+                returnPickup,
+                flightGo: flightCode,
+                flightReturn: returnFlight,
+                note,
+              }
+            : null
+        }
       />
     </Dialog>
   );
 }
 
-function ResultsView({ from, to, roundTrip, passengers, onBack }: ResultsViewProps) {
-  const [detailsOpen, setDetailsOpen] = useState<null | { id: string; name: string; price: number }>(null);
+function ResultsView({
+  from,
+  to,
+  roundTrip,
+  passengers,
+  onBack,
+}: ResultsViewProps) {
+  const [detailsOpen, setDetailsOpen] = useState<null | {
+    id: string;
+    name: string;
+    price: number;
+  }>(null);
   const vehicles = [
-    { id: "vito", name: "Mercedes Standard Vito", pax: 6, luggage: 5, basePrice: 74 },
-    { id: "vipvito", name: "Mercedes Vito VIP", pax: 6, luggage: 5, basePrice: 90 },
-    { id: "sprinter", name: "Mercedes Sprinter", pax: 12, luggage: 10, basePrice: 110 },
+    {
+      id: "vito",
+      name: "Mercedes Standard Vito",
+      pax: 6,
+      luggage: 5,
+      basePrice: 74,
+    },
+    {
+      id: "vipvito",
+      name: "Mercedes Vito VIP",
+      pax: 6,
+      luggage: 5,
+      basePrice: 90,
+    },
+    {
+      id: "sprinter",
+      name: "Mercedes Sprinter",
+      pax: 12,
+      luggage: 10,
+      basePrice: 110,
+    },
   ];
   return (
     <div className="max-h-[75vh] overflow-y-auto pr-1">
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
-      <aside className="lg:col-span-4 space-y-3">
-        <Card>
-          <CardContent className="p-3">
-            <div className="h-56 w-full overflow-hidden rounded">
-              <iframe title="map" className="w-full h-full" src={buildOsmEmbedUrl()} />
-            </div>
-          </CardContent>
-        </Card>
-        <Card>
-          <CardContent className="p-4 text-sm space-y-2">
-            <div className="font-semibold">Özet</div>
-            <div>{from || "—"} → {to || "—"}</div>
-            <div>{roundTrip ? "Gidiş + Dönüş" : "Tek Yön"}</div>
-            <div>Yolcu: Toplam {passengers.adults + passengers.children + passengers.babies} (Yetişkin {passengers.adults}, Çocuk {passengers.children}, Bebek {passengers.babies})</div>
-          </CardContent>
-        </Card>
-      </aside>
-      <section className="lg:col-span-8 space-y-4">
-        {[
-          {
-            id: "vito",
-            name: "Mercedes Standart Vito (1-6 Kişi)",
-            pax: 6,
-            luggage: 5,
-            image: "/placeholder.svg",
-            eur: 37,
-            try: 1804,
-            type: "Minibüs",
-            trim: "Standart Vito (1-6 kişi)",
-            features: ["Alkolsüz İçecekler"],
-            notes: [
-              "Araçta şoföre ödeme opsiyonu",
-              "Koşulsuz iptal hakkı",
-              "Şehir içi transfer için uygun",
-              "Şehirler arası transfer için uygun",
-            ],
-          },
-          {
-            id: "vipvito",
-            name: "Mercedes Vip Vito (1-6 Kişi)",
-            pax: 6,
-            luggage: 5,
-            image: "/placeholder.svg",
-            eur: 45,
-            try: 2184,
-            type: "Minibüs",
-            trim: "Vip Vito (1-6 kişi)",
-            features: ["Ücretsiz Wifi (İnternet)", "Ara Bölmeli", "Alkolsüz İçecekler", "İkramlıklar"],
-            notes: [
-              "Araçta şoföre ödeme opsiyonu",
-              "Koşulsuz iptal hakkı",
-              "Şehir içi transfer için uygun",
-              "Şehirler arası transfer için uygun",
-            ],
-          },
-        ].map((v) => (
-          <Card key={v.id} className="overflow-hidden">
-            <CardContent className="p-0">
-              <div className="grid grid-cols-1 md:grid-cols-12 gap-4 p-4 items-start">
-                <div className="md:col-span-3">
-                  <img alt={v.name} src={v.image} className="w-full h-28 object-contain bg-slate-50 rounded" />
-                </div>
-                <div className="md:col-span-6">
-                  <div className="font-semibold">{v.name}</div>
-                  <div className="mt-1 text-sm text-slate-600 flex flex-col">
-                    <span>Max {v.pax} Yolcu</span>
-                    <span>{v.type}</span>
-                    <span>{v.trim}</span>
-                  </div>
-                  <div className="mt-2 space-y-1">
-                    {v.features.map((f) => (
-                      <div key={f} className="text-sm text-slate-700 flex items-center gap-2">
-                        <span className="h-1.5 w-1.5 bg-slate-400 rounded-full" />
-                        {f}
-                      </div>
-                    ))}
-                  </div>
-                  <div className="mt-3">
-                    <Button variant="outline" size="sm">Hizmet Bilgileri</Button>
-                  </div>
-                </div>
-                <div className="md:col-span-3 flex md:flex-col justify-between md:justify-start items-end md:items-end gap-3 w-full">
-                  <div className="text-right md:text-right w-full">
-                    <div className="text-slate-600 text-xs">{roundTrip ? "Gidiş + Dönüş" : "Tek Yön"}</div>
-                    <div className="text-slate-400 text-xs">Araç Toplam Ücreti</div>
-                    <div className="inline-flex items-center gap-2 rounded bg-amber-400 text-black px-3 py-1 font-semibold mt-1">
-                      {v.eur} EUR <span className="text-xs text-black/70">({v.try.toLocaleString("tr-TR")} TL)</span>
-                    </div>
-                    <div className="mt-3 space-y-1 text-xs text-slate-600">
-                      {v.notes.map((n) => (
-                        <div key={n} className="flex items-start gap-2">
-                          <span className="mt-1 h-1.5 w-1.5 bg-green-500 rounded-full" />
-                          <span>{n}</span>
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-                  <Button className="md:w-full bg-red-700 hover:bg-red-800" onClick={() => setDetailsOpen({ id: v.id, name: v.name, price: v.eur })}>Bu Aracı Seç</Button>
-                </div>
+        <aside className="lg:col-span-4 space-y-3">
+          <Card>
+            <CardContent className="p-3">
+              <div className="h-56 w-full overflow-hidden rounded">
+                <iframe
+                  title="map"
+                  className="w-full h-full"
+                  src={buildOsmEmbedUrl()}
+                />
               </div>
             </CardContent>
           </Card>
-        ))}
-        <div className="flex justify-between">
-          <Button variant="outline" onClick={onBack}>Yeni Arama</Button>
-        </div>
+          <Card>
+            <CardContent className="p-4 text-sm space-y-2">
+              <div className="font-semibold">Özet</div>
+              <div>
+                {from || "—"} → {to || "—"}
+              </div>
+              <div>{roundTrip ? "Gidiş + Dönüş" : "Tek Yön"}</div>
+              <div>
+                Yolcu: Toplam{" "}
+                {passengers.adults + passengers.children + passengers.babies}{" "}
+                (Yetişkin {passengers.adults}, Çocuk {passengers.children},
+                Bebek {passengers.babies})
+              </div>
+            </CardContent>
+          </Card>
+        </aside>
+        <section className="lg:col-span-8 space-y-4">
+          {[
+            {
+              id: "vito",
+              name: "Mercedes Standart Vito (1-6 Kişi)",
+              pax: 6,
+              luggage: 5,
+              image: "/placeholder.svg",
+              eur: 37,
+              try: 1804,
+              type: "Minibüs",
+              trim: "Standart Vito (1-6 kişi)",
+              features: ["Alkolsüz İçecekler"],
+              notes: [
+                "Araçta şoföre ödeme opsiyonu",
+                "Koşulsuz iptal hakkı",
+                "Şehir içi transfer için uygun",
+                "Şehirler arası transfer için uygun",
+              ],
+            },
+            {
+              id: "vipvito",
+              name: "Mercedes Vip Vito (1-6 Kişi)",
+              pax: 6,
+              luggage: 5,
+              image: "/placeholder.svg",
+              eur: 45,
+              try: 2184,
+              type: "Minibüs",
+              trim: "Vip Vito (1-6 kişi)",
+              features: [
+                "Ücretsiz Wifi (İnternet)",
+                "Ara Bölmeli",
+                "Alkolsüz İçecekler",
+                "İkramlıklar",
+              ],
+              notes: [
+                "Araçta şoföre ödeme opsiyonu",
+                "Koşulsuz iptal hakkı",
+                "Şehir içi transfer için uygun",
+                "Şehirler arası transfer için uygun",
+              ],
+            },
+          ].map((v) => (
+            <Card key={v.id} className="overflow-hidden">
+              <CardContent className="p-0">
+                <div className="grid grid-cols-1 md:grid-cols-12 gap-4 p-4 items-start">
+                  <div className="md:col-span-3">
+                    <img
+                      alt={v.name}
+                      src={v.image}
+                      className="w-full h-28 object-contain bg-slate-50 rounded"
+                    />
+                  </div>
+                  <div className="md:col-span-6">
+                    <div className="font-semibold">{v.name}</div>
+                    <div className="mt-1 text-sm text-slate-600 flex flex-col">
+                      <span>Max {v.pax} Yolcu</span>
+                      <span>{v.type}</span>
+                      <span>{v.trim}</span>
+                    </div>
+                    <div className="mt-2 space-y-1">
+                      {v.features.map((f) => (
+                        <div
+                          key={f}
+                          className="text-sm text-slate-700 flex items-center gap-2"
+                        >
+                          <span className="h-1.5 w-1.5 bg-slate-400 rounded-full" />
+                          {f}
+                        </div>
+                      ))}
+                    </div>
+                    <div className="mt-3">
+                      <Button variant="outline" size="sm">
+                        Hizmet Bilgileri
+                      </Button>
+                    </div>
+                  </div>
+                  <div className="md:col-span-3 flex md:flex-col justify-between md:justify-start items-end md:items-end gap-3 w-full">
+                    <div className="text-right md:text-right w-full">
+                      <div className="text-slate-600 text-xs">
+                        {roundTrip ? "Gidiş + Dönüş" : "Tek Yön"}
+                      </div>
+                      <div className="text-slate-400 text-xs">
+                        Araç Toplam Ücreti
+                      </div>
+                      <div className="inline-flex items-center gap-2 rounded bg-amber-400 text-black px-3 py-1 font-semibold mt-1">
+                        {v.eur} EUR{" "}
+                        <span className="text-xs text-black/70">
+                          ({v.try.toLocaleString("tr-TR")} TL)
+                        </span>
+                      </div>
+                      <div className="mt-3 space-y-1 text-xs text-slate-600">
+                        {v.notes.map((n) => (
+                          <div key={n} className="flex items-start gap-2">
+                            <span className="mt-1 h-1.5 w-1.5 bg-green-500 rounded-full" />
+                            <span>{n}</span>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                    <Button
+                      className="md:w-full bg-red-700 hover:bg-red-800"
+                      onClick={() =>
+                        setDetailsOpen({ id: v.id, name: v.name, price: v.eur })
+                      }
+                    >
+                      Bu Aracı Seç
+                    </Button>
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+          ))}
+          <div className="flex justify-between">
+            <Button variant="outline" onClick={onBack}>
+              Yeni Arama
+            </Button>
+          </div>
 
-        <TransferDetailsDialog
-          open={Boolean(detailsOpen)}
-          onOpenChange={(o) => !o && setDetailsOpen(null)}
-          data={{
-            route: `${from} → ${to}`,
-            passengers,
-            roundTrip,
-            vehicle: detailsOpen || undefined,
-          }}
-        />
-      </section>
+          <TransferDetailsDialog
+            open={Boolean(detailsOpen)}
+            onOpenChange={(o) => !o && setDetailsOpen(null)}
+            data={{
+              route: `${from} → ${to}`,
+              passengers,
+              roundTrip,
+              vehicle: detailsOpen || undefined,
+            }}
+          />
+        </section>
       </div>
     </div>
   );
@@ -495,7 +663,10 @@ function ResultsView({ from, to, roundTrip, passengers, onBack }: ResultsViewPro
 
 import { Textarea } from "@/components/ui/textarea";
 
-export default function TransferModal({ open, onOpenChange }: TransferModalProps) {
+export default function TransferModal({
+  open,
+  onOpenChange,
+}: TransferModalProps) {
   const [from, setFrom] = useState("");
   const [to, setTo] = useState("");
   const [adults, setAdults] = useState(1);
@@ -514,7 +685,10 @@ export default function TransferModal({ open, onOpenChange }: TransferModalProps
 
   const submit = () => {
     if (!from || !to) {
-      toast({ title: "Lütfen konum seçin", description: "Nereden ve Nereye alanları zorunludur." });
+      toast({
+        title: "Lütfen konum seçin",
+        description: "Nereden ve Nereye alanları zorunludur.",
+      });
       return;
     }
     setShowResults(true);
@@ -537,26 +711,55 @@ export default function TransferModal({ open, onOpenChange }: TransferModalProps
                 <Card>
                   <CardContent className="p-4 grid grid-cols-1 md:grid-cols-12 gap-3 items-end">
                     <div className="md:col-span-5">
-                      <LocationCombobox label="Nereden" value={from} onChange={setFrom} placeholder="Başlangıç noktası" />
+                      <LocationCombobox
+                        label="Nereden"
+                        value={from}
+                        onChange={setFrom}
+                        placeholder="Başlangıç noktası"
+                      />
                     </div>
                     <div className="md:col-span-5">
-                      <LocationCombobox label="Nereye" value={to} onChange={setTo} placeholder="Varış noktası" />
+                      <LocationCombobox
+                        label="Nereye"
+                        value={to}
+                        onChange={setTo}
+                        placeholder="Varış noktası"
+                      />
                     </div>
                     <div className="md:col-span-2">
                       <div className="space-y-1">
                         <Label className="text-xs text-slate-500">Yolcu</Label>
-                        <Button type="button" variant="outline" className="w-full justify-between" onClick={() => setPassengerOpen(true)}>
-                          <span className="flex items-center gap-2"><Users className="h-4 w-4" /> {passengers} Yolcu</span>
-                          <span className="text-xs text-slate-500">Yetişkin {adults}, Çocuk {children}, Bebek {babies}</span>
+                        <Button
+                          type="button"
+                          variant="outline"
+                          className="w-full justify-between"
+                          onClick={() => setPassengerOpen(true)}
+                        >
+                          <span className="flex items-center gap-2">
+                            <Users className="h-4 w-4" /> {passengers} Yolcu
+                          </span>
+                          <span className="text-xs text-slate-500">
+                            Yetişkin {adults}, Çocuk {children}, Bebek {babies}
+                          </span>
                         </Button>
                       </div>
                     </div>
                     <div className="md:col-span-4">
-                      <Label className="text-xs text-slate-500">Tarih ve Saat</Label>
-                      <Input type="datetime-local" value={stdDateTime} onChange={(e) => setStdDateTime(e.target.value)} />
+                      <Label className="text-xs text-slate-500">
+                        Tarih ve Saat
+                      </Label>
+                      <Input
+                        type="datetime-local"
+                        value={stdDateTime}
+                        onChange={(e) => setStdDateTime(e.target.value)}
+                      />
                     </div>
                     <div className="md:col-span-3 flex items-center gap-3">
-                      <Switch id="roundtrip" checked={roundTrip} onCheckedChange={setRoundTrip} />
+                      <Switch
+                        id="roundtrip"
+                        checked={roundTrip}
+                        onCheckedChange={setRoundTrip}
+                      />
                       <Label htmlFor="roundtrip">Gidiş-Dönüş</Label>
                     </div>
                     <div className="md:col-span-9 flex justify-end">
@@ -582,11 +785,21 @@ export default function TransferModal({ open, onOpenChange }: TransferModalProps
               <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                 <div>
                   <Label className="text-xs text-slate-500">Alış yeri</Label>
-                  <Input placeholder="Örn. Antalya" value={pickup} onChange={(e) => setPickup(e.target.value)} />
+                  <Input
+                    placeholder="Örn. Antalya"
+                    value={pickup}
+                    onChange={(e) => setPickup(e.target.value)}
+                  />
                 </div>
                 <div>
-                  <Label className="text-xs text-slate-500">Tarih ve Saat</Label>
-                  <Input type="datetime-local" value={dateTime} onChange={(e) => setDateTime(e.target.value)} />
+                  <Label className="text-xs text-slate-500">
+                    Tarih ve Saat
+                  </Label>
+                  <Input
+                    type="datetime-local"
+                    value={dateTime}
+                    onChange={(e) => setDateTime(e.target.value)}
+                  />
                 </div>
               </div>
               <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
