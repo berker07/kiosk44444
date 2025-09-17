@@ -89,7 +89,7 @@ export default function Videolar() {
       </section>
 
       {/* About */}
-      <section id="about" className="py-16 md:py-24 shape-about">
+      <section id="about" className="py-16 md:py-24 shape-about gallery-fixed">
         <div className="max-w-6xl mx-auto px-6 grid md:grid-cols-2 gap-8 items-center">
           <div>
             <h2 className="text-2xl md:text-3xl font-bold">Hakkımızda</h2>
