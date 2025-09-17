@@ -11,6 +11,7 @@ import AppLayout from "./components/layout/AppLayout";
 import Placeholder from "./pages/Placeholder";
 import Turlar from "./pages/Turlar";
 import TurDetay from "./pages/TurDetay";
+import Videolar from "./pages/Videolar";
 
 const queryClient = new QueryClient();
 
