@@ -316,7 +316,8 @@ function ResultsView({ from, to, roundTrip, passengers, onBack }: ResultsViewPro
     { id: "sprinter", name: "Mercedes Sprinter", pax: 12, luggage: 10, basePrice: 110 },
   ];
   return (
-    <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
+    <div className="max-h-[75vh] overflow-y-auto pr-1">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
       <aside className="lg:col-span-4 space-y-3">
         <Card>
           <CardContent className="p-3">
@@ -335,32 +336,91 @@ function ResultsView({ from, to, roundTrip, passengers, onBack }: ResultsViewPro
         </Card>
       </aside>
       <section className="lg:col-span-8 space-y-4">
-        {vehicles.map((v) => {
-          const price = roundTrip ? v.basePrice * 2 : v.basePrice;
-          return (
-            <Card key={v.id} className="overflow-hidden">
-              <CardContent className="p-0">
-                <div className="grid grid-cols-1 md:grid-cols-12 gap-4 p-4 items-center">
-                  <div className="md:col-span-3">
-                    <img alt={v.name} src="/placeholder.svg" className="w-full h-28 object-contain bg-slate-50 rounded" />
+        {[
+          {
+            id: "vito",
+            name: "Mercedes Standart Vito (1-6 Kişi)",
+            pax: 6,
+            luggage: 5,
+            image: "/placeholder.svg",
+            eur: 37,
+            try: 1804,
+            type: "Minibüs",
+            trim: "Standart Vito (1-6 kişi)",
+            features: ["Alkolsüz İçecekler"],
+            notes: [
+              "Araçta şoföre ödeme opsiyonu",
+              "Koşulsuz iptal hakkı",
+              "Şehir içi transfer için uygun",
+              "Şehirler arası transfer için uygun",
+            ],
+          },
+          {
+            id: "vipvito",
+            name: "Mercedes Vip Vito (1-6 Kişi)",
+            pax: 6,
+            luggage: 5,
+            image: "/placeholder.svg",
+            eur: 45,
+            try: 2184,
+            type: "Minibüs",
+            trim: "Vip Vito (1-6 kişi)",
+            features: ["Ücretsiz Wifi (İnternet)", "Ara Bölmeli", "Alkolsüz İçecekler", "İkramlıklar"],
+            notes: [
+              "Araçta şoföre ödeme opsiyonu",
+              "Koşulsuz iptal hakkı",
+              "Şehir içi transfer için uygun",
+              "Şehirler arası transfer için uygun",
+            ],
+          },
+        ].map((v) => (
+          <Card key={v.id} className="overflow-hidden">
+            <CardContent className="p-0">
+              <div className="grid grid-cols-1 md:grid-cols-12 gap-4 p-4 items-start">
+                <div className="md:col-span-3">
+                  <img alt={v.name} src={v.image} className="w-full h-28 object-contain bg-slate-50 rounded" />
+                </div>
+                <div className="md:col-span-6">
+                  <div className="font-semibold">{v.name}</div>
+                  <div className="mt-1 text-sm text-slate-600 flex flex-col">
+                    <span>Max {v.pax} Yolcu</span>
+                    <span>{v.type}</span>
+                    <span>{v.trim}</span>
                   </div>
-                  <div className="md:col-span-6 space-y-1">
-                    <div className="font-semibold">{v.name}</div>
-                    <div className="text-sm text-slate-600">Max {v.pax} kişi · {v.luggage} bagaj</div>
-                    <div className="text-xs text-slate-500">Klima · Ücretsiz Wi‑Fi · İkram</div>
+                  <div className="mt-2 space-y-1">
+                    {v.features.map((f) => (
+                      <div key={f} className="text-sm text-slate-700 flex items-center gap-2">
+                        <span className="h-1.5 w-1.5 bg-slate-400 rounded-full" />
+                        {f}
+                      </div>
+                    ))}
                   </div>
-                  <div className="md:col-span-3 flex md:flex-col justify-between items-end gap-2">
-                    <div className="text-right">
-                      <div className="text-xs text-slate-500">{roundTrip ? "Gidiş + Dönüş" : "Tek Yön"}</div>
-                      <div className="text-lg font-bold">{price} TL</div>
-                    </div>
-                    <Button className="md:w-full" onClick={() => setDetailsOpen({ id: v.id, name: v.name, price })}>Bu Aracı Seç</Button>
+                  <div className="mt-3">
+                    <Button variant="outline" size="sm">Hizmet Bilgileri</Button>
                   </div>
                 </div>
-              </CardContent>
-            </Card>
-          );
-        })}
+                <div className="md:col-span-3 flex md:flex-col justify-between md:justify-start items-end md:items-end gap-3 w-full">
+                  <div className="text-right md:text-right w-full">
+                    <div className="text-slate-600 text-xs">{roundTrip ? "Gidiş + Dönüş" : "Tek Yön"}</div>
+                    <div className="text-slate-400 text-xs">Araç Toplam Ücreti</div>
+                    <div className="inline-flex items-center gap-2 rounded bg-amber-400 text-black px-3 py-1 font-semibold mt-1">
+                      {v.eur} EUR <span className="text-xs text-black/70">({v.try.toLocaleString("tr-TR")} TL)</span>
+                    </div>
+                    <div className="mt-3 space-y-1 text-xs text-slate-600">
+                      {v.notes.map((n) => (
+                        <div key={n} className="flex items-start gap-2">
+                          <span className="mt-1 h-1.5 w-1.5 bg-green-500 rounded-full" />
+                          <span>{n}</span>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                  <Button className="md:w-full bg-red-700 hover:bg-red-800" onClick={() => setDetailsOpen({ id: v.id, name: v.name, price: v.eur })}>Bu Aracı Seç</Button>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+        ))}
         <div className="flex justify-between">
           <Button variant="outline" onClick={onBack}>Yeni Arama</Button>
         </div>
@@ -376,6 +436,7 @@ function ResultsView({ from, to, roundTrip, passengers, onBack }: ResultsViewPro
           }}
         />
       </section>
+      </div>
     </div>
   );
 }
