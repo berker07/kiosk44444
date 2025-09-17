@@ -149,18 +149,26 @@ export default function Videolar() {
         <div className="absolute inset-0 bg-black/40 -z-10" />
         <div className="max-w-6xl mx-auto px-6 text-white">
           <h2 className="text-2xl md:text-3xl font-bold">Oda Tipleri</h2>
-          <div className="grid md:grid-cols-3 gap-6 mt-6">
-            {rooms.map((r) => (
-              <Card key={r.name} className="bg-white/90 text-foreground hover:shadow-lg transition" onClick={() => { setActiveRoom(r); setRoomOpen(true); }}>
-                <CardContent className="p-0">
-                  <img src={r.img} alt={r.name} className="w-full h-48 md:h-56 object-cover rounded-t-lg" />
-                  <div className="p-4">
-                    <div className="font-semibold">{r.name}</div>
-                    <p className="text-sm text-slate-600 mt-1">{r.description}</p>
-                  </div>
-                </CardContent>
-              </Card>
-            ))}
+          <div className="mt-6 relative">
+            <Carousel>
+              <CarouselPrevious />
+              <CarouselNext />
+              <CarouselContent>
+                {rooms.map((r) => (
+                  <CarouselItem key={r.name} className="basis-full md:basis-1/3">
+                    <Card className="bg-white/90 text-foreground hover:shadow-lg transition" onClick={() => { setActiveRoom(r); setRoomOpen(true); }}>
+                      <CardContent className="p-0">
+                        <img src={r.img} alt={r.name} className="w-full h-48 md:h-56 object-cover rounded-t-lg" />
+                        <div className="p-4">
+                          <div className="font-semibold">{r.name}</div>
+                          <p className="text-sm text-slate-600 mt-1">{r.description}</p>
+                        </div>
+                      </CardContent>
+                    </Card>
+                  </CarouselItem>
+                ))}
+              </CarouselContent>
+            </Carousel>
           </div>
         </div>
       </section>
