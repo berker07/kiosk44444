@@ -333,9 +333,28 @@ function TransferDetailsDialog({ open, onOpenChange, data }: { open: boolean; on
         route={data.route}
         onCashConfirm={(code) => {
           setPaymentOpen(false);
-          onOpenChange(false);
-          toast({ title: "Rezervasyon oluşturuldu", description: `Kod: ${code}` });
+          setVoucherCode(code);
+          setVoucherOpen(true);
         }}
+      />
+
+      <TransferVoucherModal
+        open={voucherOpen}
+        onOpenChange={setVoucherOpen}
+        data={voucherCode ? {
+          code: voucherCode,
+          name,
+          meetName,
+          passengers: data.passengers,
+          route: data.route,
+          roundTrip: data.roundTrip,
+          arrivalDateTime: arrival,
+          returnDate,
+          returnPickup,
+          flightGo: flightCode,
+          flightReturn: returnFlight,
+          note,
+        } : null}
       />
     </Dialog>
   );
@@ -384,7 +403,7 @@ function ResultsView({ from, to, roundTrip, passengers, onBack }: ResultsViewPro
             notes: [
               "Araçta şoföre ödeme opsiyonu",
               "Koşulsuz iptal hakkı",
-              "Şehir i��i transfer için uygun",
+              "Şehir içi transfer için uygun",
               "Şehirler arası transfer için uygun",
             ],
           },
